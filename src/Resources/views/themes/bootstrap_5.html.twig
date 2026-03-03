@@ -847,7 +847,7 @@
         }|merge(attr) %}
 
         <button{{ _self.attributes(attr) }}>
-            {% with { attr: {} } %}{{- block('action_control', theme, _context) -}}{% endwith %}
+            {{- data_table_theme_block(data_table, 'action_control', resetAttr = true) -}}
         </button>
 
         <div class="modal fade" id="{{ modalId }}" tabindex="-1" aria-labelledby="{{ modalId }}Label" aria-hidden="true"
@@ -899,7 +899,7 @@
     }|merge(attr) %}
 
     <button{{ _self.attributes(attr) }}>
-        {% with { attr: {} } %}{{- block('action_control', theme) -}}{% endwith %}
+        {{- data_table_theme_block(data_table, 'action_control', resetAttr = true) -}}
     </button>
 
     {# We must define the confirmation modals outside the ul/li, because the ul is in "position: relative" and that does not work properly with modals. #}
