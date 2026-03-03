@@ -38,6 +38,7 @@ class HttpFoundationRequestHandler implements RequestHandlerInterface
         $this->paginate($dataTable, $request);
         $this->export($dataTable, $request);
         $this->turbo($dataTable, $request);
+        $this->columnVisibilityGroup($dataTable, $request);
     }
 
     private function filter(DataTableInterface $dataTable, Request $request): void
@@ -139,5 +140,31 @@ class HttpFoundationRequestHandler implements RequestHandlerInterface
     private function turbo(DataTableInterface $dataTable, Request $request): void
     {
         $dataTable->setTurboFrameId($request->headers->get('Turbo-Frame'));
+    }
+
+    private function columnVisibilityGroup(DataTableInterface $dataTable, Request $request): void
+    {
+        $parameterName = $dataTable->getConfig()->getColumnVisibilityGroupParameterName();
+
+        $requestColumnVisibilityGroup = $this->extractQueryParameter($request, "[$parameterName]");
+
+        $mustBeDefault = false;
+        if (null === $requestColumnVisibilityGroup) {
+            $mustBeDefault = true;
+        }
+
+        // This also checks if the requested column visibility group exists
+        foreach ($dataTable->getColumnVisibilityGroups() as $columnVisibilityGroup) {
+            if (
+                ($mustBeDefault && $columnVisibilityGroup->isDefault())
+                || $columnVisibilityGroup->getName() === $requestColumnVisibilityGroup
+            ) {
+                $columnVisibilityGroup->setIsSelected(true);
+                if ($mustBeDefault) {
+                    $requestColumnVisibilityGroup = $columnVisibilityGroup->getName();
+                }
+                $dataTable->setRequestedColumnVisibilityGroup($requestColumnVisibilityGroup);
+            }
+        }
     }
 }

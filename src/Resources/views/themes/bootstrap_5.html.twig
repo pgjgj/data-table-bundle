@@ -36,6 +36,8 @@
 
             <div class="card-actions">
                 <div class="d-flex flex-row gap-1">
+                    {{ block('column_visibility_group_selector', theme) }}
+
                     {% if filtration_enabled and filtration_form and filtration_form.vars.search_fields|length > 0 %}
                         <div>
                             {{ data_table_theme_block(data_table, 'action_search') }}
@@ -492,6 +494,12 @@
     {% endwith %}
 {% endblock %}
 
+{% block column_visibility_group_selector %}
+    {% with { select_attr: { class: 'col form-select' } } %}
+        {{ parent() }}
+    {% endwith %}
+{% endblock %}
+
 {% block pagination_page %}
     <div class="page-item">
         {% with { attr: { class: 'page-link' } } %}
@@ -826,11 +834,10 @@
     <div
         class="d-inline-block"
         data-controller="kreyu--data-table-bundle--bootstrap-modal"
-        data-kreyu--data-table-bundle--bootstrap-modal-url-value="{{ href }}"
+        href="{{ href }}"
 
         {% if batch %}
            data-kreyu--data-table-bundle--batch-target="identifierHolder"
-           data-kreyu--data-table-bundle--batch-identifier-holder-attribute-value="data-kreyu--data-table-bundle--bootstrap-modal-url-value"
         {% endif %}
     >
         {% set modalId = 'modalId-' ~ random() %}
