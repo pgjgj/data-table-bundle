@@ -35,14 +35,24 @@ final class XlsxExporterType extends AbstractOpenSpoutExporterType
 
     protected function getWriterOptions(array $options): XLSX\Options
     {
-        $writerOptions = new XLSX\Options();
-        $writerOptions->DEFAULT_ROW_STYLE = $options['default_row_style'];
-        $writerOptions->SHOULD_CREATE_NEW_SHEETS_AUTOMATICALLY = $options['should_create_new_sheets_automatically'];
-        $writerOptions->SHOULD_USE_INLINE_STRINGS = $options['should_use_inline_strings'];
-        $writerOptions->DEFAULT_COLUMN_WIDTH = $options['default_column_width'];
-        $writerOptions->DEFAULT_ROW_HEIGHT = $options['default_row_height'];
+        if ($this->isOpenSpout4()) {
+            $writerOptions = new XLSX\Options();
+            $writerOptions->DEFAULT_ROW_STYLE = $options['default_row_style'];
+            $writerOptions->SHOULD_CREATE_NEW_SHEETS_AUTOMATICALLY = $options['should_create_new_sheets_automatically'];
+            $writerOptions->SHOULD_USE_INLINE_STRINGS = $options['should_use_inline_strings'];
+            $writerOptions->DEFAULT_COLUMN_WIDTH = $options['default_column_width'];
+            $writerOptions->DEFAULT_ROW_HEIGHT = $options['default_row_height'];
 
-        return $writerOptions;
+            return $writerOptions;
+        }
+
+        return new XLSX\Options(
+            FALLBACK_STYLE: $options['default_row_style'],
+            SHOULD_CREATE_NEW_SHEETS_AUTOMATICALLY: $options['should_create_new_sheets_automatically'],
+            DEFAULT_COLUMN_WIDTH: $options['default_column_width'],
+            DEFAULT_ROW_HEIGHT: $options['default_row_height'],
+            SHOULD_USE_INLINE_STRINGS: $options['should_use_inline_strings'],
+        );
     }
 
     protected function getExtension(): string

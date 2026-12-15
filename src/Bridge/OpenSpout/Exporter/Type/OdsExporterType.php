@@ -33,13 +33,22 @@ final class OdsExporterType extends AbstractOpenSpoutExporterType
 
     protected function getWriterOptions(array $options): ODS\Options
     {
-        $writerOptions = new ODS\Options();
-        $writerOptions->DEFAULT_ROW_STYLE = $options['default_row_style'];
-        $writerOptions->SHOULD_CREATE_NEW_SHEETS_AUTOMATICALLY = $options['should_create_new_sheets_automatically'];
-        $writerOptions->DEFAULT_COLUMN_WIDTH = $options['default_column_width'];
-        $writerOptions->DEFAULT_ROW_HEIGHT = $options['default_row_height'];
+        if ($this->isOpenSpout4()) {
+            $writerOptions = new ODS\Options();
+            $writerOptions->DEFAULT_ROW_STYLE = $options['default_row_style'];
+            $writerOptions->SHOULD_CREATE_NEW_SHEETS_AUTOMATICALLY = $options['should_create_new_sheets_automatically'];
+            $writerOptions->DEFAULT_COLUMN_WIDTH = $options['default_column_width'];
+            $writerOptions->DEFAULT_ROW_HEIGHT = $options['default_row_height'];
 
-        return $writerOptions;
+            return $writerOptions;
+        }
+
+        return new ODS\Options(
+            FALLBACK_STYLE: $options['default_row_style'],
+            SHOULD_CREATE_NEW_SHEETS_AUTOMATICALLY: $options['should_create_new_sheets_automatically'],
+            DEFAULT_COLUMN_WIDTH: $options['default_column_width'],
+            DEFAULT_ROW_HEIGHT: $options['default_row_height'],
+        );
     }
 
     protected function getExtension(): string

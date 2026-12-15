@@ -33,22 +33,43 @@ abstract class AbstractOpenSpoutExporterType extends AbstractExporterType
         $writer->openToFile($path);
 
         if ($options['use_headers']) {
-            $writer->addRow(new Row(
-                cells: $this->getHeaderRowCells($view->headerRow, $options),
-                style: $this->getStyle($view->headerRow, 'header_row_style', $options)),
-            );
+            $writer->addRow($this->createRow(
+                $this->getHeaderRowCells($view->headerRow, $options),
+                $this->getStyle($view->headerRow, 'header_row_style', $options),
+            ));
         }
 
         foreach ($view->valueRows as $valueRow) {
-            $writer->addRow(new Row(
-                cells: $this->getValueRowCells($valueRow, $options),
-                style: $this->getStyle($view->headerRow, 'value_row_style', $options)),
-            );
+            $writer->addRow($this->createRow(
+                $this->getValueRowCells($valueRow, $options),
+                $this->getStyle($valueRow, 'value_row_style', $options),
+            ));
         }
 
         $writer->close();
 
         return new ExportFile($path, sprintf('%s.%s', $filename, $this->getExtension()));
+    }
+
+    /**
+     * @param array<Cell> $cells
+     */
+    private function createRow(array $cells, ?Style $rowStyle): Row
+    {
+        $cellList = array_values($cells);
+
+        if ($this->isOpenSpout4()) {
+            return new Row($cellList, $rowStyle);
+        }
+
+        if ($rowStyle === null) {
+            return new Row($cellList);
+        }
+
+        return new Row(array_map(
+            static fn (Cell $cell): Cell => $cell->style === null ? $cell->withStyle($rowStyle) : $cell,
+            $cellList,
+        ));
     }
 
     public function getParent(): ?string
@@ -105,14 +126,19 @@ abstract class AbstractOpenSpoutExporterType extends AbstractExporterType
         );
     }
 
-    protected function getStyle(mixed $view, string $optionName, array $options): Style
+    protected function getStyle(mixed $view, string $optionName, array $options): ?Style
     {
         $style = $options[$optionName] ?? null;
 
         if (is_callable($style)) {
-            $style = $style($view, $options);
+            return $style($view, $options);
         }
 
-        return $style ?? new Style();
+        return $style;
+    }
+
+    protected function isOpenSpout4(): bool
+    {
+        return method_exists(Row::class, 'setStyle');
     }
 }
